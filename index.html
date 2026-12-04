@@ -46,15 +46,10 @@
       '<a href="x-safari-https://' + bare + '">A. x-safari-https</a><br>' +
       '<a href="x-web-search://?' + encodeURIComponent('cerepx.github.io comenzi') + '">B. x-web-search</a><br>' +
       '<a href="googlechrome://' + bare + '">C. googlechrome (daca ai Chrome)</a><br>' +
-      '<a href="' + FORM + '" target="_blank">D. target=_blank</a>';
+      '<a href="' + FORM + '" target="_blank">D. target=_blank</a><br>' +
+      '<a href="https://docs.google.com/forms-images-rt/AMfapbkuE2_-gr7KPylDmjJOIPFspSlr5lp5gJthT1gde_ioGlXRdEc6fj4yA5uFHXsUGjToOOsGIVSPd0Awf2sPdDgtw8L1ctSJB_klMj5haIbJT9RJmEv0-rcKrV81topwDMKi8Y_B8EM7RzrdXdbphAeDZ9ifeTo9cua_QgNtPvTINA20RhdGrcnmYN8AUL1qoNjl1Ixk=w740">E. o poza din formular, singura</a>';
     document.querySelector('.box').appendChild(d);
     document.getElementById('msg').textContent = 'Mod diagnostic';
-  } else if (inApp) {
-    location.href = external;
-    setTimeout(function () {
-      document.getElementById('msg').textContent =
-        'Pentru ca pozele produselor sa se vada, apasa butonul de mai jos (se deschide in browser).';
-    }, 1200);
   } else {
     location.replace(FORM);
   }
