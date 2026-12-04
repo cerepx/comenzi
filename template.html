@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<meta name="robots" content="noindex">
+<style>
+:root {
+  --bg: #f4eef0; --card: #fff; --fg: #2b1d24; --muted: #6e5d66; --line: #e6dbe0;
+  --accent: #8a2346; --accent-soft: #f6e6ec; --danger: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1418; --card: #261c21; --fg: #f3eaee; --muted: #b6a3ad; --line: #3b2e35;
+          --accent: #e98aa9; --accent-soft: #3a2230; --danger: #ff8a80; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); }
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.head { border-top: 8px solid var(--accent); }
+h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; text-wrap: balance; }
+.p { margin: 0 0 6px; white-space: pre-wrap; }
+.req-note { color: var(--danger); font-size: .85rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.qt { font-weight: 600; margin: 0; white-space: pre-wrap; }
+.qt .rest { display: block; font-weight: 400; color: var(--muted); font-size: .95rem; margin-top: 2px; }
+.star { color: var(--danger); margin-left: 3px; }
+.qd { color: var(--muted); font-size: .92rem; margin: 6px 0 0; white-space: pre-wrap; }
+.img { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 12px; background: var(--accent-soft); }
+.opts { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 8px; cursor: pointer; }
+.opt:has(input:checked) { background: var(--accent-soft); }
+.opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+.clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: .88rem; padding: 6px 8px; margin-top: 4px; cursor: pointer; }
+input[type=text], input[type=email], input[type=tel], textarea {
+  font: inherit; color: var(--fg); background: transparent; width: 100%; margin-top: 10px;
+  border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; border-radius: 0; outline: none; }
+input:focus, textarea:focus { border-bottom: 2px solid var(--accent); padding-bottom: 7px; }
+.invalid { border-color: var(--danger); }
+.err { color: var(--danger); font-size: .88rem; margin-top: 8px; }
+.btn { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 14px 28px; cursor: pointer; }
+.btn:disabled { opacity: .6; }
+.actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.done h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.sum { margin: 12px 0 0; padding: 12px; background: var(--accent-soft); border-radius: 8px; white-space: pre-wrap; font-size: .95rem; }
+.small { color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var CFG = __CONFIG__;
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  for (var k in (attrs || {})) {
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'class') e.className = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+
+var app = document.getElementById('app');
+var form = el('form', { novalidate: '' });
+app.appendChild(form);
+var box = el('div', { class: 'wrap' });
+form.appendChild(box);
+
+// antet
+var head = el('section', { class: 'card head' }, [el('h1', { text: CFG.title })]);
+CFG.desc.split('\n').forEach(function (line) { if (line.trim()) head.appendChild(el('p', { class: 'p', text: line.trim() })); });
+head.appendChild(el('div', { class: 'req-note', text: '* camp obligatoriu' }));
+box.appendChild(head);
+
+var fields = [];
+if (CFG.email) {
+  var inp = el('input', { type: 'email', id: 'emailAddress', autocomplete: 'email', placeholder: 'Adresa ta de e-mail', inputmode: 'email' });
+  var c = el('section', { class: 'card' }, [el('label', { class: 'qt', for: 'emailAddress' }, ['Adresa de e-mail', el('span', { class: 'star', text: '*' })]), inp]);
+  box.appendChild(c);
+  fields.push({ name: 'emailAddress', title: 'E-mail', required: true, card: c, get: function () { return inp.value.trim(); }, isEmail: true });
+}
+
+CFG.items.forEach(function (it) {
+  if (it.kind === 'text') {
+    var t = el('section', { class: 'card' }, [el('p', { class: 'qt', text: it.title })]);
+    if (it.desc) t.appendChild(el('p', { class: 'qd', text: it.desc }));
+    box.appendChild(t);
+    return;
+  }
+  var lines = it.title.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  var title = el('p', { class: 'qt' }, [lines[0] || '']);
+  if (it.required) title.appendChild(el('span', { class: 'star', text: '*' }));
+  if (lines.length > 1) title.appendChild(el('span', { class: 'rest', text: lines.slice(1).join('\n') }));
+  var card = el('section', { class: 'card' }, [title]);
+  if (it.desc) card.appendChild(el('p', { class: 'qd', text: it.desc }));
+  if (it.img) card.appendChild(el('img', { class: 'img', src: it.img, alt: lines[0] || '', loading: 'lazy' }));
+  var name = 'entry.' + it.entry;
+  var getter;
+  if (it.kind === 'radio') {
+    var opts = el('div', { class: 'opts', role: 'radiogroup' });
+    it.options.forEach(function (o, i) {
+      opts.appendChild(el('label', { class: 'opt' }, [el('input', { type: 'radio', name: name, value: o, id: name + '-' + i }), o]));
+    });
+    card.appendChild(opts);
+    if (!it.required) {
+      var clr = el('button', { type: 'button', class: 'clear', text: 'Sterge selectia', hidden: '' });
+      clr.onclick = function () { card.querySelectorAll('input').forEach(function (r) { r.checked = false; }); clr.hidden = true; };
+      opts.addEventListener('change', function () { clr.hidden = false; });
+      card.appendChild(clr);
+    }
+    getter = function () { var r = card.querySelector('input:checked'); return r ? r.value : ''; };
+  } else {
+    var input = it.kind === 'long' ? el('textarea', { rows: '2', id: name }) : el('input', { type: lines[0].toLowerCase().indexOf('telefon') >= 0 ? 'tel' : 'text', id: name });
+    card.appendChild(input);
+    getter = function () { return input.value.trim(); };
+  }
+  box.appendChild(card);
+  fields.push({ name: name, title: lines[0], required: it.required, card: card, get: getter });
+});
+
+var status = el('p', { class: 'small', text: '' });
+var btn = el('button', { type: 'submit', class: 'btn', text: 'Trimite comanda' });
+box.appendChild(el('div', { class: 'actions' }, [btn, status]));
+
+function setErr(f, msg) {
+  f.card.classList.toggle('invalid', !!msg);
+  var e = f.card.querySelector('.err');
+  if (msg && !e) { e = el('div', { class: 'err' }); f.card.appendChild(e); }
+  if (e) { e.textContent = msg || ''; e.hidden = !msg; }
+}
+
+form.addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var bad = null;
+  fields.forEach(function (f) {
+    var v = f.get(), msg = '';
+    if (f.required && !v) msg = 'Acest camp este obligatoriu.';
+    else if (f.isEmail && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Adresa de e-mail nu e valida.';
+    setErr(f, msg);
+    if (msg && !bad) bad = f;
+  });
+  if (bad) { bad.card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+  var body = new URLSearchParams();
+  var sum = [];
+  fields.forEach(function (f) {
+    var v = f.get();
+    if (!v) return;
+    body.append(f.name, v);
+    sum.push(f.title + ': ' + v);
+  });
+  body.append('fvv', '1');
+  body.append('pageHistory', '0');
+
+  btn.disabled = true; status.textContent = 'Se trimite...';
+  fetch(CFG.post, { method: 'POST', mode: 'no-cors', body: body })
+    .then(function () {
+      app.innerHTML = '';
+      var d = el('section', { class: 'card head done' }, [
+        el('h2', { text: 'Multumim! Comanda a fost trimisa.' }),
+        el('p', { class: 'p', text: 'Te vom contacta telefonic pentru confirmare.' }),
+        el('div', { class: 'sum', text: sum.join('\n') })
+      ]);
+      app.appendChild(d);
+      window.scrollTo(0, 0);
+    })
+    .catch(function () {
+      btn.disabled = false;
+      status.textContent = 'Nu s-a putut trimite. Verifica internetul si incearca din nou.';
+    });
+});
+</script>
+</body>
+</html>
