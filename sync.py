@@ -111,10 +111,10 @@ def main():
             "descHtml": rich(it[12]) if len(it) > 12 else "",
         }
         if item["kind"] is None:
-            raise SystemExit(f"Tip de intrebare neacceptat ({typ}) la: {it[1]!r}. Spune-i lui Claude.")
+            raise SystemExit(f"Tip de intrebare neacceptat ({typ}) la: {it[1]!r}. Pagina nu a fost regenerata.")
         if typ == 2:
             if any(len(o) > 4 and o[4] for o in q[1]):
-                raise SystemExit(f"Optiunea 'Altele' nu e acceptata inca, la: {it[1]!r}. Spune-i lui Claude.")
+                raise SystemExit(f"Optiunea 'Altele' nu e acceptata inca, la: {it[1]!r}. Pagina nu a fost regenerata.")
             item["options"] = [o[0] for o in q[1]]
         if entry in imgs:
             raw = get(imgs[entry])
