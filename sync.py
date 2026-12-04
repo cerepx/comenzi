@@ -17,6 +17,53 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
 
+from html.parser import HTMLParser
+
+ALLOWED = {"p", "br", "ul", "ol", "li", "b", "strong", "i", "em", "u"}
+
+
+class Clean(HTMLParser):
+    """Pastreaza doar formatarea simpla din Google Forms (paragrafe, liste, bold, italic, linkuri)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        style = (a.get("style") or "").replace(" ", "")
+        if tag in ALLOWED:
+            self.out.append("<br>" if tag == "br" else f"<{tag}>")
+            if tag != "br":
+                self.stack.append(f"</{tag}>")
+        elif tag == "a" and (a.get("href") or "").startswith("https://"):
+            self.out.append(f'<a href="{html.escape(a["href"])}" target="_blank" rel="noopener">')
+            self.stack.append("</a>")
+        elif tag == "span" and ("font-weight:bold" in style or "font-weight:700" in style):
+            self.out.append("<b>"); self.stack.append("</b>")
+        elif tag == "span" and "font-style:italic" in style:
+            self.out.append("<i>"); self.stack.append("</i>")
+        else:
+            self.stack.append("")
+
+    def handle_endtag(self, tag):
+        if tag != "br" and self.stack:
+            self.out.append(self.stack.pop())
+
+    def handle_data(self, data):
+        self.out.append(html.escape(data))
+
+
+def rich(field):
+    if not field or len(field) < 2 or not field[1]:
+        return ""
+    c = Clean()
+    c.feed(field[1])
+    c.close()
+    out = "".join(c.out + c.stack[::-1]).strip()
+    return re.sub(r"(<br>\s*)+$", "", out)
+
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -29,6 +76,7 @@ def main():
     f = data[1]
     title = (f[8] or "").strip()
     desc = f[0] or ""
+    desc_html = rich(f[24]) if len(f) > 24 else ""
     collects_email = bool(f[10] and len(f[10]) > 6 and f[10][6] in (2, 3))
 
     # poza fiecarei intrebari, in ordinea din pagina
@@ -47,7 +95,8 @@ def main():
     for it in f[1]:
         typ = it[3]
         if typ == 6:  # bloc de text
-            items.append({"kind": "text", "title": (it[1] or "").strip(), "desc": (it[2] or "").strip()})
+            items.append({"kind": "text", "title": (it[1] or "").strip(), "desc": (it[2] or "").strip(),
+                          "descHtml": rich(it[12]) if len(it) > 12 else ""})
             continue
         if not it[4]:
             continue
@@ -59,6 +108,7 @@ def main():
             "title": (it[1] or "").strip(),
             "desc": (it[2] or "").strip(),
             "required": bool(q[2]),
+            "descHtml": rich(it[12]) if len(it) > 12 else "",
         }
         if item["kind"] is None:
             raise SystemExit(f"Tip de intrebare neacceptat ({typ}) la: {it[1]!r}. Spune-i lui Claude.")
@@ -75,7 +125,7 @@ def main():
             item["img"] = name
         items.append(item)
 
-    cfg = {"post": POST_URL, "view": VIEW_URL, "email": collects_email, "title": title, "desc": desc, "items": items}
+    cfg = {"post": POST_URL, "view": VIEW_URL, "email": collects_email, "title": title, "desc": desc, "descHtml": desc_html, "items": items}
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     out = tpl.replace("__TITLE__", html.escape(title)).replace("__CONFIG__", json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/"))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as fh:

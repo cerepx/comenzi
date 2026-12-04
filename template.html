@@ -23,6 +23,12 @@ body { margin: 0; background: var(--bg); color: var(--fg);
 .head { border-top: 8px solid var(--accent); }
 h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; text-wrap: balance; }
 .p { margin: 0 0 6px; white-space: pre-wrap; }
+.rich p { margin: 0 0 10px; }
+.rich ul, .rich ol { margin: 0 0 10px; padding-left: 1.4em; }
+.rich li { margin-bottom: 2px; }
+.rich > :last-child { margin-bottom: 0; }
+.rich a { color: var(--accent); }
+.qd.rich { white-space: normal; }
 .req-note { color: var(--danger); font-size: .85rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .qt { font-weight: 600; margin: 0; white-space: pre-wrap; }
 .qt .rest { display: block; font-weight: 400; color: var(--muted); font-size: .95rem; margin-top: 2px; }
@@ -73,7 +79,8 @@ form.appendChild(box);
 
 // antet
 var head = el('section', { class: 'card head' }, [el('h1', { text: CFG.title })]);
-CFG.desc.split('\n').forEach(function (line) { if (line.trim()) head.appendChild(el('p', { class: 'p', text: line.trim() })); });
+if (CFG.descHtml) { var r = el('div', { class: 'rich' }); r.innerHTML = CFG.descHtml; head.appendChild(r); }
+else CFG.desc.split('\n').forEach(function (line) { if (line.trim()) head.appendChild(el('p', { class: 'p', text: line.trim() })); });
 head.appendChild(el('div', { class: 'req-note', text: '* camp obligatoriu' }));
 box.appendChild(head);
 
@@ -88,7 +95,8 @@ if (CFG.email) {
 CFG.items.forEach(function (it) {
   if (it.kind === 'text') {
     var t = el('section', { class: 'card' }, [el('p', { class: 'qt', text: it.title })]);
-    if (it.desc) t.appendChild(el('p', { class: 'qd', text: it.desc }));
+    if (it.descHtml) { var rd = el('div', { class: 'rich qd' }); rd.innerHTML = it.descHtml; t.appendChild(rd); }
+    else if (it.desc) t.appendChild(el('p', { class: 'qd', text: it.desc }));
     box.appendChild(t);
     return;
   }
@@ -97,7 +105,8 @@ CFG.items.forEach(function (it) {
   if (it.required) title.appendChild(el('span', { class: 'star', text: '*' }));
   if (lines.length > 1) title.appendChild(el('span', { class: 'rest', text: lines.slice(1).join('\n') }));
   var card = el('section', { class: 'card' }, [title]);
-  if (it.desc) card.appendChild(el('p', { class: 'qd', text: it.desc }));
+  if (it.descHtml) { var rq = el('div', { class: 'rich qd' }); rq.innerHTML = it.descHtml; card.appendChild(rq); }
+  else if (it.desc) card.appendChild(el('p', { class: 'qd', text: it.desc }));
   if (it.img) card.appendChild(el('img', { class: 'img', src: it.img, alt: lines[0] || '', loading: 'lazy' }));
   var name = 'entry.' + it.entry;
   var getter;
