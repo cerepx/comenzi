@@ -37,7 +37,19 @@
   document.getElementById('open').href = external;
   document.getElementById('direct').href = FORM;
 
-  if (inApp) {
+  if (/debug/.test(location.search)) {
+    var d = document.createElement('div');
+    d.style.cssText = 'text-align:left;font:12px/1.4 monospace;word-break:break-all;margin-top:20px;padding:10px;background:#fff;border:1px solid #ccc';
+    var bare = FORM.replace(/^https:\/\//, '');
+    d.innerHTML = '<b>UA:</b> ' + ua.replace(/</g, '&lt;') + '<br><b>inApp:</b> ' + inApp + ' <b>ios:</b> ' + ios + ' <b>android:</b> ' + android +
+      '<br><br>Testeaza fiecare:<br>' +
+      '<a href="x-safari-https://' + bare + '">A. x-safari-https</a><br>' +
+      '<a href="x-web-search://?' + encodeURIComponent('cerepx.github.io comenzi') + '">B. x-web-search</a><br>' +
+      '<a href="googlechrome://' + bare + '">C. googlechrome (daca ai Chrome)</a><br>' +
+      '<a href="' + FORM + '" target="_blank">D. target=_blank</a>';
+    document.querySelector('.box').appendChild(d);
+    document.getElementById('msg').textContent = 'Mod diagnostic';
+  } else if (inApp) {
     location.href = external;
     setTimeout(function () {
       document.getElementById('msg').textContent =
