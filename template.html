@@ -8,11 +8,11 @@
 <style>
 :root {
   --bg: #f4eef0; --card: #fff; --fg: #2b1d24; --muted: #6e5d66; --line: #e6dbe0;
-  --accent: #8a2346; --accent-soft: #f6e6ec; --danger: #b3261e;
+  --accent: #8a2346; --accent-soft: #f6e6ec; --on-accent: #fff; --danger: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #1b1418; --card: #261c21; --fg: #f3eaee; --muted: #b6a3ad; --line: #3b2e35;
-          --accent: #e98aa9; --accent-soft: #3a2230; --danger: #ff8a80; color-scheme: dark; }
+          --accent: #e98aa9; --accent-soft: #3a2230; --on-accent: #2a0f1a; --danger: #ff8a80; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg);
@@ -40,7 +40,7 @@ input[type=text], input[type=email], input[type=tel], textarea {
 input:focus, textarea:focus { border-bottom: 2px solid var(--accent); padding-bottom: 7px; }
 .invalid { border-color: var(--danger); }
 .err { color: var(--danger); font-size: .88rem; margin-top: 8px; }
-.btn { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 14px 28px; cursor: pointer; }
+.btn { font: inherit; font-weight: 600; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 10px; padding: 14px 28px; cursor: pointer; }
 .btn:disabled { opacity: .6; }
 .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .done h2 { margin: 0 0 8px; font-size: 1.3rem; }
@@ -51,6 +51,7 @@ input:focus, textarea:focus { border-bottom: 2px solid var(--accent); padding-bo
 <body>
 <div class="wrap" id="app"></div>
 <script>
+(function () {
 var CFG = __CONFIG__;
 
 function el(tag, attrs, kids) {
@@ -122,9 +123,9 @@ CFG.items.forEach(function (it) {
   fields.push({ name: name, title: lines[0], required: it.required, card: card, get: getter });
 });
 
-var status = el('p', { class: 'small', text: '' });
+var statusEl = el('p', { class: 'small', text: '' });
 var btn = el('button', { type: 'submit', class: 'btn', text: 'Trimite comanda' });
-box.appendChild(el('div', { class: 'actions' }, [btn, status]));
+box.appendChild(el('div', { class: 'actions' }, [btn, statusEl]));
 
 function setErr(f, msg) {
   f.card.classList.toggle('invalid', !!msg);
@@ -156,7 +157,7 @@ form.addEventListener('submit', function (ev) {
   body.append('fvv', '1');
   body.append('pageHistory', '0');
 
-  btn.disabled = true; status.textContent = 'Se trimite...';
+  btn.disabled = true; statusEl.textContent = 'Se trimite...';
   fetch(CFG.post, { method: 'POST', mode: 'no-cors', body: body })
     .then(function () {
       app.innerHTML = '';
@@ -170,9 +171,10 @@ form.addEventListener('submit', function (ev) {
     })
     .catch(function () {
       btn.disabled = false;
-      status.textContent = 'Nu s-a putut trimite. Verifica internetul si incearca din nou.';
+      statusEl.textContent = 'Nu s-a putut trimite. Verifica internetul si incearca din nou.';
     });
 });
+})();
 </script>
 </body>
 </html>
