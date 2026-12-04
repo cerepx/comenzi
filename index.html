@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comenzi de Craciun 2026</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #f3eef1; color: #2a1f26;
+         display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; }
+  .box { max-width: 360px; }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; }
+  p { margin: 0 0 20px; line-height: 1.5; color: #5c4d56; }
+  a.btn { display: block; background: #7a2550; color: #fff; text-decoration: none; padding: 14px 18px; border-radius: 10px; font-weight: 600; margin-bottom: 12px; }
+  a.alt { color: #7a2550; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Comenzi de Craciun 2026</h1>
+  <p id="msg">Se deschide formularul…</p>
+  <a class="btn" id="open" href="#">Deschide formularul</a>
+  <a class="alt" id="direct" href="#">Deschide aici</a>
+</div>
+<script>
+  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfNa6LbChYCui1VkPonwFaHJ06e6jbhZp6S1ELMzwUyDekiSw/viewform';
+  var ua = navigator.userAgent || '';
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua);
+  var android = /Android/i.test(ua);
+
+  var external = FORM;
+  if (inApp && ios) external = 'x-safari-' + FORM;                       // iOS 17+: deschide in Safari
+  if (inApp && android) external = 'intent://' + FORM.replace(/^https:\/\//, '') +
+      '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(FORM) + ';end';
+
+  document.getElementById('open').href = external;
+  document.getElementById('direct').href = FORM;
+
+  if (inApp) {
+    location.href = external;
+    setTimeout(function () {
+      document.getElementById('msg').textContent =
+        'Pentru ca pozele produselor sa se vada, apasa butonul de mai jos (se deschide in browser).';
+    }, 1200);
+  } else {
+    location.replace(FORM);
+  }
+</script>
+</body>
+</html>
